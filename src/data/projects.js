@@ -17,6 +17,17 @@ export const site = {
   // false: hide anything unfinished (flip this before sending the link out).
   placeholders: true,
 
+  // A sticky note on the wall by the shelf, and at the top of the list view.
+  // A visitor can peel it off; it stays off for them until these words change.
+  // To take it down for everyone, write `note: null`.
+  note: {
+    hello: 'hello!',
+    text: "this site isn't fully developed or updated yet because it's finals season. please check back in 2 weeks~",
+    sign: 'srotosshini',
+    label: 'a note from Srotosshini', // what a screen reader calls it
+    peel: 'peel this note off', // the little × in its corner
+  },
+
   // Small pieces of interface text. Rewrite any of them.
   ui: {
     list: 'list of all work',

@@ -18,7 +18,7 @@ export function createOverlay(camera) {
   let H = 1
   let active = null
 
-  // screen-space bounding box of some world-space points
+  // screen-space bounding box of some world-space points (and hands it back)
   function place(node, corners, grow = 0) {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
     for (const corner of corners) {
@@ -33,6 +33,7 @@ export function createOverlay(camera) {
     node.style.transform = `translate(${(x0 - grow).toFixed(1)}px,${(y0 - grow).toFixed(1)}px)`
     node.style.width = `${(x1 - x0 + grow * 2).toFixed(1)}px`
     node.style.height = `${(y1 - y0 + grow * 2).toFixed(1)}px`
+    return { x0: x0 - grow, y0: y0 - grow, x1: x1 + grow, y1: y1 + grow }
   }
 
   const overlay = {
@@ -84,9 +85,14 @@ export function createOverlay(camera) {
         if (spot.group !== active) continue
         const show = !spot.visible || spot.visible()
         if (spot.node.hidden === show) spot.node.hidden = !show
-        if (show) place(spot.node, spot.corners())
+        spot.box = show ? place(spot.node, spot.corners()) : null
       }
       for (const pin of pins) place(pin.node, pin.corners(), 1)
+    },
+
+    // where the live buttons are on screen, as of the last update: [{ x0, y0, x1, y1 }]
+    boxes() {
+      return spots.filter((spot) => spot.group === active && spot.box && !spot.node.hidden).map((spot) => spot.box)
     },
 
     // Put any element (a canvas, an iframe) behind the scene, pinned to the

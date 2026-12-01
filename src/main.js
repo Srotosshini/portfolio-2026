@@ -8,6 +8,7 @@ import { boil, PALETTE, unsent, later } from './lib/paper.js'
 import { files, onAssetLoaded, turn, setBudget, work } from './lib/assets.js'
 import { itemExists } from './lib/pages.js'
 import { sound } from './lib/sound.js'
+import { stickyNote } from './lib/note.js'
 import { buildShelf } from './shelf.js'
 import { buildDelivery, LIFT } from './lib/delivery.js'
 
@@ -704,6 +705,9 @@ async function start() {
     } catch {}
   })
 
+  // ---- the sticky note by the shelf (site.note), and its × -----------------
+  const note = stickyNote({ reduced: () => stepped.reduced })
+
   // ---- size ---------------------------------------------------------------
   function resize() {
     const w = innerWidth
@@ -749,6 +753,7 @@ async function start() {
     scene.updateMatrixWorld()
     rig.camera.updateMatrixWorld()
     overlay.update()
+    if (!here.box && !unpacking && !rig.moving) note.fit(overlay.boxes()) // (the sticky note keeps clear of the boxes)
     if (shadowsStale) renderer.shadowMap.needsUpdate = true
     shadowsStale = false
     renderer.render(scene, rig.camera)
@@ -860,6 +865,7 @@ async function start() {
   main.inert = false
   status.textContent = 'the shelf is unpacked'
   overlay.showSpots('shelf')
+  note.fit(overlay.boxes()) // before it is slapped on
   setTimeout(() => delivery.dispose(), 1000)
   // then, a frame at a time, what only shows once someone does something
   ;(async () => {

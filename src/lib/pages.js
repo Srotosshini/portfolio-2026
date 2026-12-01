@@ -292,10 +292,51 @@ function headStyle(files) {
   return css.length ? `<style>${css.join('')}</style>` : ''
 }
 
+// The sticky note (site.note): stuck on the wall by the shelf, and at the top
+// of the list view. On the shelf it has a little × to peel it off by.
+export function renderNote({ peel = false } = {}) {
+  const n = site.note
+  if (!n?.text) return ''
+  const button = peel ? `<button class="sticky-peel" type="button" aria-label="${esc(n.peel)}" title="${esc(n.peel)}" hidden>×</button>` : ''
+  const hello = n.hello ? `<p class="hand sticky-hello">${text(n.hello)}</p>` : ''
+  const sign = n.sign ? `<p class="hand sticky-sign">– ${text(n.sign)}</p>` : ''
+  return `<aside class="sticky-note" aria-label="${plain(n.label)}">
+<div class="sticky-pad"><div class="sticky-paper">${button}${hello}
+<p class="hand sticky-text">${text(n.text)}</p>
+<div class="sticky-foot">${mug()}${sign}</div>
+</div></div>
+</aside>`
+}
+
+// A hot mug in marker, finals fuel: three tracings, which boil like the paper does.
+function mug() {
+  const lines = (k) => [
+    'M9 19 C9 25 9 30 11 33 C14 36 24 36 27 33 C29 30 29 25 29 19 C22 18 16 18 9 19', // the mug
+    'M29 22 C35 21 36 30 28 30', // its handle
+    'M4 39 C14 38 26 38 36 39', // the table
+    ...[14, 19, 24].map((x, i) => {
+      const s = (i + k) % 2 ? 2 : -2 // the steam sways one way, then the other
+      return `M${x} 15 C${x + s} 12 ${x - s} 10 ${x} 6`
+    }),
+  ]
+  const frames = [0, 1, 2].map((k) => `<g>${lines(k).map((d) => `<path d="${wobble(d, k + 1)}"/>`).join('')}</g>`)
+  return `<svg class="sticky-mug" viewBox="0 0 40 42" aria-hidden="true" focusable="false">${frames.join('')}</svg>`
+}
+
+// Nudges every number in a path a little, the same way each time for a seed.
+function wobble(d, seed) {
+  let s = seed * 7919
+  return d.replace(/-?\d+(\.\d+)?/g, (v) => {
+    s = (s * 9301 + 49297) % 233280
+    return (Number(v) + (s / 233280 - 0.5) * 1.1).toFixed(1)
+  })
+}
+
 // Fills the {{tokens}} and <!--shoebox:…--> marks in index.html and list.html.
 export function fillPage(html, { files = [], list = false } = {}) {
   const words = { ...site.ui, name: site.name, description: site.description, intro: site.intro }
   html = html.replace('<!--shoebox:head-->', headStyle(files))
+  html = html.replace('<!--shoebox:note-->', renderNote({ peel: !list }))
   if (list) {
     const intro = text(site.intro)
     html = html.replace('<!--shoebox:intro-->', intro ? `<p class="intro">${intro}</p>` : '')

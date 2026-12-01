@@ -2051,3 +2051,264 @@ body.is-unpacking .switches {
 .snapshot.is-gone {
   opacity: 0;
 }
+
+/* ------------------------------------------------------------- the sticky note */
+/* A note stuck on the wall by the shelf (its words are site.note). It is
+   slapped on once the shelf lands, now and then a draught lifts its bottom
+   edge, and its × peels it off. It is only on the shelf: inside a box the wall
+   stays clear. In the list view it sits at the top, still.
+   Three layers: the note comes and goes, the pad is slapped on and peeled off,
+   the paper lifts in the draught. */
+.sticky-note {
+  width: 14.5rem;
+  color: var(--navy);
+}
+.sticky-pad {
+  /* the shadow follows the paper, curled corner and all */
+  filter: drop-shadow(0 1px 0 rgba(60, 45, 20, 0.18)) drop-shadow(1px 6px 5px rgba(40, 28, 10, 0.26));
+  transform: rotate(-3deg);
+  transform-origin: 50% 0;
+}
+.sticky-paper {
+  --fold: 1.6rem;
+  position: relative;
+  padding: 1.05rem 1.05rem 0.65rem 1.1rem;
+  background: linear-gradient(174deg, #fdf2ae 0%, #fbe78f 40%, #f5da6f 100%);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--fold)), calc(100% - var(--fold)) 100%, 0 100%);
+  transform-origin: 50% 0;
+}
+/* its bottom corner, curling up off the wall */
+.sticky-paper::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: var(--fold);
+  height: var(--fold);
+  background: linear-gradient(to top left, transparent 50%, #d6b645 50%, #ecd172 60%, #fbeba5 100%);
+}
+.sticky-hello {
+  margin: 0 0 0.25rem;
+  font-size: 1.4rem;
+}
+.sticky-text {
+  margin: 0;
+  font-size: 1.02rem;
+  line-height: 1.32;
+}
+.sticky-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+}
+.sticky-sign {
+  margin: 0 calc(var(--fold) - 0.3rem) 0.25rem 0;
+  font-size: 1rem;
+}
+/* a hot mug, finals fuel; its three tracings boil like the paper in the scene */
+.sticky-mug {
+  flex: none;
+  width: 2.4rem;
+  height: 2.5rem;
+  margin: 0 0 -0.15rem -0.25rem;
+  fill: none;
+  stroke: var(--navy);
+  stroke-width: 2.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sticky-mug g {
+  animation: sticky-boil 0.75s steps(1, end) infinite;
+}
+.sticky-mug g + g {
+  opacity: 0;
+}
+.sticky-mug g:nth-child(2) {
+  animation-delay: -0.5s;
+}
+.sticky-mug g:nth-child(3) {
+  animation-delay: -0.25s;
+}
+@keyframes sticky-boil {
+  0% {
+    opacity: 1;
+  }
+  33.34%,
+  100% {
+    opacity: 0;
+  }
+}
+/* the × that peels it off */
+.sticky-peel {
+  position: absolute;
+  top: 0.3rem;
+  right: 0.35rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0 0.1rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--pencil);
+  font: 1.3rem/1 var(--body);
+  cursor: pointer;
+}
+.sticky-peel::before {
+  /* a bigger patch to press than the × itself */
+  content: '';
+  position: absolute;
+  inset: -0.45rem;
+}
+.sticky-peel:hover {
+  color: var(--navy);
+  background: rgba(29, 42, 91, 0.08);
+}
+.sticky-peel:focus-visible {
+  outline-offset: -3px;
+}
+@media (pointer: coarse) {
+  .sticky-peel {
+    top: 0.15rem;
+    right: 0.15rem;
+    width: 2.3rem;
+    height: 2.3rem;
+    font-size: 1.5rem;
+  }
+}
+
+/* on the wall by the shelf: under the index card, or wherever lib/note.js
+   finds a patch that covers no box (it sets left, top and scale) */
+.shelf-page .sticky-note {
+  position: fixed;
+  z-index: 4;
+  top: 5.3rem;
+  right: 1.6rem;
+  transform-origin: 0 0;
+  transition: opacity 0.42s steps(3, end), visibility 0.42s;
+}
+.shelf-page.is-unpacking .sticky-note,
+.shelf-page:not([data-place='shelf']) .sticky-note {
+  opacity: 0;
+  visibility: hidden;
+}
+.shelf-page:not(.is-unpacking) .sticky-pad {
+  animation: sticky-on 1s both;
+}
+.shelf-page:not(.is-unpacking) .sticky-paper {
+  animation: sticky-draught 9s steps(1, end) 3s infinite;
+}
+/* pointing at the × lifts it a little, ready to come off */
+:root[data-motion='on'] .sticky-note:has(.sticky-peel:hover) .sticky-paper {
+  animation: none;
+  transform: perspective(30rem) rotateX(9deg);
+}
+.shelf-page .sticky-note.is-peeling .sticky-pad {
+  animation: sticky-off 0.84s both;
+}
+:root[data-motion='off'] .sticky-pad,
+:root[data-motion='off'] .sticky-paper,
+:root[data-motion='off'] .sticky-mug g {
+  animation: none;
+}
+
+/* slapped on: held up, pressed down, a wobble, stuck (on 12 fps poses) */
+@keyframes sticky-on {
+  0% {
+    opacity: 0;
+    transform: translate(0.6rem, -1.5rem) rotate(-11deg) scale(1.16);
+    filter: drop-shadow(0 1px 0 rgba(60, 45, 20, 0.1)) drop-shadow(4px 18px 12px rgba(40, 28, 10, 0.2));
+    animation-timing-function: steps(1, end);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(0.6rem, -1.5rem) rotate(-11deg) scale(1.16);
+    filter: drop-shadow(0 1px 0 rgba(60, 45, 20, 0.1)) drop-shadow(4px 18px 12px rgba(40, 28, 10, 0.2));
+    animation-timing-function: steps(1, end);
+  }
+  58% {
+    opacity: 1;
+    transform: translate(0.15rem, -0.35rem) rotate(-5deg) scale(1.05);
+    filter: drop-shadow(0 1px 0 rgba(60, 45, 20, 0.14)) drop-shadow(2px 10px 8px rgba(40, 28, 10, 0.24));
+    animation-timing-function: steps(1, end);
+  }
+  71% {
+    opacity: 1;
+    transform: translate(0, 0.1rem) rotate(-1.6deg) scale(0.98);
+    filter: drop-shadow(0 1px 0 rgba(60, 45, 20, 0.18)) drop-shadow(1px 6px 5px rgba(40, 28, 10, 0.26));
+    animation-timing-function: steps(1, end);
+  }
+  85% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(-3.5deg) scale(1.01);
+    filter: drop-shadow(0 1px 0 rgba(60, 45, 20, 0.18)) drop-shadow(1px 6px 5px rgba(40, 28, 10, 0.26));
+    animation-timing-function: steps(1, end);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(-3deg) scale(1);
+    filter: drop-shadow(0 1px 0 rgba(60, 45, 20, 0.18)) drop-shadow(1px 6px 5px rgba(40, 28, 10, 0.26));
+  }
+}
+/* a draught lifts its bottom edge, and it settles */
+@keyframes sticky-draught {
+  0%,
+  88% {
+    transform: none;
+  }
+  90% {
+    transform: perspective(30rem) rotateX(12deg);
+  }
+  92% {
+    transform: perspective(30rem) rotateX(6deg);
+  }
+  94% {
+    transform: perspective(30rem) rotateX(9deg);
+  }
+  96% {
+    transform: perspective(30rem) rotateX(3deg);
+  }
+  98%,
+  100% {
+    transform: none;
+  }
+}
+/* peeled off from the bottom, pulled away, and dropped */
+@keyframes sticky-off {
+  0% {
+    transform: translate(0, 0) rotate(-3deg) perspective(30rem) rotateX(0deg);
+    animation-timing-function: steps(2, end);
+  }
+  25% {
+    transform: translate(0, 0) rotate(-3deg) perspective(30rem) rotateX(50deg);
+    animation-timing-function: steps(2, end);
+  }
+  45% {
+    transform: translate(0.5rem, -1rem) rotate(5deg) perspective(30rem) rotateX(24deg);
+    animation-timing-function: steps(6, end);
+  }
+  100% {
+    transform: translate(3rem, 100vh) rotate(40deg) perspective(30rem) rotateX(10deg);
+  }
+}
+
+/* in the list view: at the top, beside her name */
+.list-head {
+  display: flow-root;
+}
+.list-page .sticky-note {
+  float: right;
+  margin: 0.2rem 0 1rem 1.5rem;
+}
+@media (max-width: 40rem) {
+  .list-page .sticky-note {
+    float: none;
+    margin: 0 0 1.4rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .list-page .sticky-mug g {
+    animation: none;
+  }
+}

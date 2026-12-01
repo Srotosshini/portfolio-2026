@@ -177,6 +177,8 @@ All text is in one file: [src/data/projects.js](src/data/projects.js). Anything 
 
 When it is ready to send out, set `placeholders: false` near the top of that file. That hides anything still unfinished.
 
+**The sticky note** by the shelf (and at the top of the list view) is `note` in the same file: `hello`, `text` and `sign` are what it says. It sticks itself on a patch of wall that covers no box, a size smaller if it has to (on a phone it covers the least it can), and is only on the shelf, never inside a box. A visitor can peel it off with its ×, and it stays off for them until its words change. To take it down for everyone, write `note: null`.
+
 ## Publishing
 
 The workflow in `.github/workflows/deploy.yml` builds and publishes the site every time `main` is pushed. It needs one setting, once: in the GitHub repository, **Settings → Pages → Source → GitHub Actions**.
@@ -217,6 +219,7 @@ src/lib/about-ui.js   the paper panels in your room: photos, notebook, letter, c
 src/data/places.js    the cities on your travel pinboard
 src/lib/camera.js     camera framing and moves
 src/lib/overlay.js    buttons over the scene, the paper card, clips behind the screens
+src/lib/note.js       the sticky note by the shelf: where it sticks, and peeling it off
 src/lib/pages.js      the project page template (shared by the cards and the list)
 src/lib/placeholders.js   every stand-in drawing; nothing here should survive
 src/data/projects.js  all the words
