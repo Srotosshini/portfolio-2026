@@ -35,7 +35,7 @@ const LINING = {
   photography: { scan: 'velvet', draw: 'velvet' },
   'creative-coding': { scan: 'display-case', draw: 'display', case: true },
   design: { scan: 'night', draw: 'night', floor: { scan: 'snow', draw: 'snow' } },
-  research: { scan: 'manila', draw: 'manila' },
+  research: { scan: 'index-card-wall', draw: 'library', floor: { scan: 'manila', draw: 'manila' } },
 }
 
 // Two arrangements of the same six boxes: a wide shelf for landscape screens

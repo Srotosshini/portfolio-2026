@@ -73,7 +73,7 @@ function shoebox() {
       const { countTodos } = await pages()
       const mb = (landing / 1024 / 1024).toFixed(2)
       console.log(`\n  shelf landing: ${mb} MB of the 3 MB budget${landing > 3 * 1024 * 1024 ? '  <-- over budget' : ''}`)
-      console.log(`  placeholder texts left in src/data (projects.js, sketches.js, design.js): ${countTodos()}\n`)
+      console.log(`  placeholder texts left in src/data (projects.js, sketches.js, design.js, research.js): ${countTodos()}\n`)
     },
   }
 }

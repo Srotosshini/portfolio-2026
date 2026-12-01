@@ -1299,6 +1299,19 @@ function drawLining(kind) {
       }
       return c
     }
+    case 'library': {
+      // the reading room's walls: library-card cream, ruled in pale blue like an index card
+      const { c, ctx } = sheet('#f3ead3', 12, { n: 2200, long: 24, dark: '120,100,70', light: '255,250,235', strength: 0.8 })
+      ctx.strokeStyle = 'rgba(95, 140, 205, 0.32)'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      for (let y = 32; y < 1024; y += 64) {
+        ctx.moveTo(0, y)
+        ctx.lineTo(1024, y)
+      }
+      ctx.stroke()
+      return c
+    }
     case 'manila': {
       const { c, ctx } = sheet(P.manila, 8, { n: 2600, long: 30, dark: '120,90,40', light: '250,235,195' })
       ctx.strokeStyle = 'rgba(70,110,170,0.3)'

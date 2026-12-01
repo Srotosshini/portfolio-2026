@@ -6,6 +6,7 @@ import { site, boxes, projects, about, photos } from '../data/projects.js'
 import { sketches, words } from '../data/sketches.js'
 import { sets } from '../data/sets.js'
 import { stalls, words as market } from '../data/design.js'
+import { entries, words as index } from '../data/research.js'
 
 const TODO = /^TODO:\s*/
 export const isTodo = (s) => typeof s === 'string' && TODO.test(s)
@@ -92,7 +93,49 @@ export function itemExists(box, id, files = []) {
   if (projects.some((p) => p.box === box && p.id === id)) return true
   if (box === 'creative-coding') return sketches.some((s) => s.slug === id)
   if (box === 'design') return stalls.some((s) => s.slug === id)
+  if (box === 'research') return entries.some((e) => e.slug === id)
   return box === 'photography' && photoList(files).some((p) => p.id === id)
+}
+
+// Art and research: one entry from the index (an exhibition, a talk, a
+// publication or a work), whatever kind it is. `picture: false` leaves a work's
+// photo out (in the room it is already up big, in its frame).
+export function renderEntry(e, { files = [], base = '', level = 2, picture = true } = {}) {
+  const has = (f) => !!f && files.includes(f)
+  const F = index.facts
+  const out = [
+    `<p class="kind">${esc(index.kinds[e.kind] || '')}</p>`,
+    `<h${level} class="hand title" id="title-${esc(e.slug)}" tabindex="-1">${text(e.title)}</h${level}>`,
+  ]
+  const facts =
+    e.kind === 'work'
+      ? [[F.medium, e.medium], [F.size, e.size], [F.when, e.when], [F.shown, e.where]]
+      : e.kind === 'publication'
+        ? [[F.authors, e.authors], [F.where, e.where], [F.when, e.when]]
+        : [[F.where, e.where], [F.when, e.when], [F.what, e.what]]
+  const shown = facts.map(([k, v]) => [k, text(v)]).filter(([, v]) => v)
+  if (shown.length) out.push(`<dl class="facts">${shown.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${v}</dd></div>`).join('')}</dl>`)
+  if (e.kind === 'work' && picture) {
+    if (has(e.image)) out.push(`<figure class="work"><img src="${base}${esc(e.image)}" alt="${plain(e.title)}" loading="lazy" decoding="async"></figure>`)
+    else if (e.image) out.push(slot(index.imageSlot, e.image))
+  }
+  const blurb = text(e.blurb)
+  if (blurb) out.push(`<p>${blurb}</p>`)
+  if (e.kind === 'publication' && e.pdf) {
+    if (has(e.pdf)) out.push(`<p><a class="button hand" href="${base}${esc(e.pdf)}">${esc(index.pdf)}</a></p>`)
+    else out.push(slot(index.pdfSlot, e.pdf))
+  }
+  const shots = (e.images || [])
+    .map((s) =>
+      has(s.src)
+        ? `<li><a href="${base}${esc(s.src)}"><img src="${base}${esc(s.src)}" alt="${plain(s.alt)}" loading="lazy" decoding="async"></a></li>`
+        : slot('', s.src, 'li'),
+    )
+    .filter(Boolean)
+  if (shots.length) out.push(`<ul class="process">${shots.join('')}</ul>`)
+  const links = (e.links || []).filter((l) => l.href).map((l) => `<a href="${esc(l.href)}">${text(l.label)}</a>`)
+  if (links.length) out.push(`<p class="links">${links.join(' ')}</p>`)
+  return out.join('\n')
 }
 
 // The caption slip for one photograph: which one it is, her words if she
@@ -149,6 +192,7 @@ export function renderList(files = []) {
       const inBox = `<p class="see"><a class="hand" href="./#/${b.id}">${esc(site.ui.seeInBox)}</a></p>`
       if (b.id === 'creative-coding') return `<section class="room" id="${b.id}">${head}${renderSets(files)}</section>`
       if (b.id === 'design') return `<section class="room" id="${b.id}">${head}${renderStalls(files)}</section>`
+      if (b.id === 'research') return `<section class="room" id="${b.id}">${head}${renderIndex(files)}</section>`
       if (b.id === 'photography') {
         const real = photoList(files).filter((p) => p.real)
         const prints = real.map((p) => {
@@ -200,6 +244,24 @@ function renderSets(files) {
     .join('\n')
 }
 
+// Art and research in the list: a section per kind (exhibitions, talks,
+// publications, works), a card per entry, each with the way to it in its box.
+function renderIndex(files) {
+  return ['exhibition', 'talk', 'publication', 'work']
+    .map((kind) => {
+      const list = entries.filter((e) => e.kind === kind)
+      if (!list.length) return ''
+      const cards = list.map(
+        (e) => `<article class="card" id="${esc(e.slug)}">
+${renderEntry(e, { files, level: 4 })}
+<p class="see"><a class="hand" href="./#/research/${esc(e.slug)}">${esc(site.ui.seeInBox)}</a></p>
+</article>`,
+      )
+      return `<section class="set" id="index-${kind}"><h3 class="hand">${esc(index.headings[kind])}</h3>${cards.join('\n')}</section>`
+    })
+    .join('\n')
+}
+
 // Design in the list: a card per market stall, with its cover photo, its one
 // line, and the way into its stall.
 function renderStalls(files) {
@@ -245,5 +307,5 @@ export function fillPage(html, { files = [], list = false } = {}) {
 export function countTodos() {
   const count = (v) =>
     typeof v === 'string' ? Number(isTodo(v)) : v && typeof v === 'object' ? Object.values(v).reduce((n, x) => n + count(x), 0) : 0
-  return count(site) + count(projects) + count(about) + count(sketches) + count(stalls)
+  return count(site) + count(projects) + count(about) + count(sketches) + count(stalls) + count(entries)
 }

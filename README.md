@@ -70,6 +70,12 @@ Each placeholder is replaced by saving the real file under the name listed below
 | `sign-<slug>` | design: the sign over a stall, in your lettering |
 | `decor-<slug>` | design: what hangs on a stall's front: the velvet bunting, the resin ornaments, the bike-wheel wreath (on the door), the lanterns |
 | `tag-<slug>` | design: optional, the tag that pops up over a stall (otherwise its name and one line are written for you) |
+| `card-catalogue` | art and research: the card catalogue, front on, on a sheet 900 × 1180 with its 12 drawers where the stand-in has them; leave the drawers that open (middle column, second and third down) as dark empty slots, their fronts are separate |
+| `drawer-exhibition`, `drawer-talk` | art and research: the fronts of the drawers that slide out, each the size of its slot |
+| `frame-<slug>` | art and research: a work's frame (`frame-work-1`, …), with the middle cut right out; the work's photo hangs behind the hole |
+| `book-<slug>` | art and research: a publication's cover, face out (`book-publication-1`, …); its library pocket is stuck on the lower half |
+| `library-pocket`, `index-card-back` | art and research: the manila pocket on the books, and the back of an index card (it flips over on the shelf) |
+| `picture-light`, `gallery-bench`, `quiet-sign`, `reading-plant`, `side-table`, `bankers-lamp`, `book-stack` | art and research: the rest of the reading room (one tracing each, two for the plant) |
 | `market-moon`, `market-star`, `market-tree`, `market-tree-star`, `market-lamp`, `market-garland` | design: the moon, a star for the sky, the Christmas tree and its star, a street lamp, the pine garland along the top |
 | `market-mug`, `market-steam`, `market-sled`, `market-robin`, `market-robin-hop` | design: the mug on a window sill and its steam (draw two or three tracings: it rises), the sled, the robin standing and mid-hop (same size of sheet for both) |
 | `market-note` | design: the "click a stall to go inside" note hanging from the lights |
@@ -140,6 +146,14 @@ No sketch runs on the site itself. Each card's picture is a short recording, in 
 
 Until a card's clip is there, a stand-in pattern plays in its picture. The cards a visitor has opened are kept in their binder (in their browser) for next time.
 
+**Art and research** (the index) is in [src/data/research.js](src/data/research.js): an entry per exhibition, talk, publication or work, in order. Exhibitions and talks are index cards in the card catalogue's drawers, publications are books with a library pocket, works hang in frames with a typed museum label (and a picture light over the first two). The index cards, pocket cards and labels are typed from what you write there. Its files go in `public/research/`:
+
+| File | What it is |
+|---|---|
+| `<slug>.jpg` | a work: a photo of it, straight on and cropped to its edges (`work-1.jpg`, …); it hangs in its frame, which turns to fit it |
+| `<slug>.pdf` | a publication: the paper itself (`publication-1.pdf`, …) |
+| `<slug>-1.jpg`, `<slug>-2.jpg`, … | any entry: install shots, pages, details, as listed under `images` |
+
 **Design** (the Christmas market) is in [src/data/design.js](src/data/design.js): a stall per project, left to right, each with its sign, trim colour, what hangs on its front, one line, its case study (the problem, what you made, how, what you learned), and what is inside (`interiorType`: `jewelry`, `resin`, `workshop`, `classroom`, or `shop` for a plain display table). Adding a stall is adding an entry. Each stall's files go in `public/design/<slug>/`:
 
 | File | What it is |
@@ -178,6 +192,9 @@ src/lib/delivery.js   the load screen: the delivery box the shelf comes out of
 src/rooms/            one file per room (arcade.js, photography.js, creative-coding.js, design.js, about.js);
                       plush-machine.js is the claw machine the games box is on the shelf
 src/data/design.js    the Christmas market's stalls and words
+src/data/research.js  the index: exhibitions, talks, publications and works
+src/rooms/research.js the art and research room: card catalogue, framed works, books with library pockets
+src/lib/library.js    stand-in drawings for the art and research room; nothing here should survive
 src/data/sets.js      the creative coding booster packs, one per semester
 src/data/sketches.js  the cards (your sketches) and the card shop's words
 src/lib/trading-cards.js  the cards themselves (HTML over the scene), the binder, a card held up big
